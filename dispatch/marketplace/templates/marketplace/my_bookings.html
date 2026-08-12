@@ -1,0 +1,39 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}My Bookings — LocalPro{% endblock %}
+
+{% block content %}
+<div class="section">
+  <div class="wrap" style="max-width:700px;">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Your tickets</div>
+        <h2>My Bookings</h2>
+      </div>
+      <p>Everything you've booked this session, newest first.</p>
+    </div>
+
+    {% for b in bookings %}
+      <div class="booking-card">
+        <div class="booking-card-top">
+          <b>{{ b.provider.name }}</b>
+          <span class="badge badge-available">{{ b.ticket_id }}</span>
+        </div>
+        <div class="booking-card-meta">{{ b.provider.category.name }} · {{ b.day }}, {{ b.time_slot }}</div>
+        <div class="booking-card-meta">Booked for {{ b.customer_name }} · {{ b.phone }}</div>
+        {% if b.note %}<div class="booking-card-meta">Note: {{ b.note }}</div>{% endif %}
+        <form method="post" action="{% url 'marketplace:cancel_booking' b.id %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="booking-cancel">Cancel booking</button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <h3>No tickets yet</h3>
+        <p>Book a pro and it'll show up here.</p>
+        <a href="{% url 'marketplace:home' %}#browse" class="btn btn-outline btn-small" style="margin-top:14px;">Browse pros</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

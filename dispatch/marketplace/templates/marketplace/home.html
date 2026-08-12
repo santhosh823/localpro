@@ -1,0 +1,161 @@
+{% extends "marketplace/base.html" %}
+{% load static %}
+{% load marketplace_extras %}
+
+{% block content %}
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Vijayawada · LocalPro Service Board</div>
+      <h1>Every job,<br>one <em>LocalPro</em> away.</h1>
+      <p class="lede">Search verified electricians, plumbers, tutors and more in your area. Compare ratings, pick a slot, and get a confirmed work order in under a minute.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>{{ total_providers }}</b>Active pros</div>
+        <div class="hero-stat"><b>{{ total_categories }}</b>Categories covered</div>
+        <div class="hero-stat"><b>{{ total_reviews }}</b>Verified reviews</div>
+      </div>
+    </div>
+    <div class="hero-panel-wrap">
+      <img src="{% static 'marketplace/img/logo.png' %}" alt="LocalPro" class="floating-logo">
+      <form class="search-panel" method="get" action="{% url 'marketplace:home' %}#browse">
+        <div class="search-panel-label"><span>Find a pro</span><span>Free to search</span></div>
+        <div class="search-row">
+          <input type="text" name="q" value="{{ q }}" placeholder="What do you need? e.g. leaking tap, wiring, maths tutor…">
+        </div>
+        <div class="search-row" style="margin-top:10px;">
+          <select name="category">
+            <option value="">All categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat.name }}"{% if cat.name == selected_category %} selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          <select name="sort">
+            <option value="rating"{% if sort == "rating" %} selected{% endif %}>Sort: Top rated</option>
+            <option value="reviews"{% if sort == "reviews" %} selected{% endif %}>Sort: Most reviewed</option>
+            <option value="price-low"{% if sort == "price-low" %} selected{% endif %}>Sort: Price — low to high</option>
+            <option value="price-high"{% if sort == "price-high" %} selected{% endif %}>Sort: Price — high to low</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-cyan btn-block" style="margin-top:12px;">Find pros →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="categories-section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Trade board</div>
+        <h2>Browse by category</h2>
+      </div>
+      <p>Tap a trade to filter the list below instantly.</p>
+    </div>
+    <div class="pegboard">
+      {% for cat in categories %}
+        <a class="peg{% if cat.name == selected_category %} active{% endif %}"
+           href="?category={{ cat.name|urlencode }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}#browse">
+          <span class="peg-icon">{{ cat.name|category_icon }}</span>
+          <span class="peg-name">{{ cat.name }}</span>
+          <span class="peg-count">{{ cat.provider_count }} available</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="browse" style="padding-top:0;">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Available now</div>
+        <h2>Local pros near you</h2>
+      </div>
+      <p>Every listing below is a live ticket — book directly, no phone tag.</p>
+    </div>
+
+    <form class="filter-bar" method="get" action="{% url 'marketplace:home' %}#browse">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search by name, skill or area…">
+      <select name="category">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.name }}"{% if cat.name == selected_category %} selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="sort" onchange="this.form.submit()">
+        <option value="rating"{% if sort == "rating" %} selected{% endif %}>Top rated</option>
+        <option value="reviews"{% if sort == "reviews" %} selected{% endif %}>Most reviewed</option>
+        <option value="price-low"{% if sort == "price-low" %} selected{% endif %}>Price: low to high</option>
+        <option value="price-high"{% if sort == "price-high" %} selected{% endif %}>Price: high to low</option>
+      </select>
+      <button type="submit" class="btn btn-outline btn-small">Apply</button>
+      <span class="filter-count">{{ providers|length }} pro{{ providers|length|pluralize }}</span>
+    </form>
+
+    <div class="provider-grid">
+      {% for p in providers %}
+        <article class="ticket">
+          <div class="ticket-head">
+            <span class="ticket-id">#{{ p.ticket_code }}</span>
+            <span class="badge badge-available">Available</span>
+          </div>
+          <div class="ticket-body">
+            <div class="avatar">{{ p.initials }}</div>
+            <div class="ticket-info">
+              <h3>{{ p.name }}</h3>
+              <div class="ticket-category">{{ p.category.name }} · {{ p.area }}</div>
+              <div class="ticket-meta">
+                <span class="stars">
+                  {% for _ in p.avg_rating|star_range %}★{% endfor %}{% for _ in p.avg_rating|empty_star_range %}☆{% endfor %}
+                </span>
+                <span>{{ p.avg_rating|floatformat:1 }} ({{ p.review_count }})</span>
+                <span>· {{ p.experience_years }} yrs exp</span>
+              </div>
+              <p class="ticket-bio">{{ p.bio }}</p>
+            </div>
+          </div>
+          <div class="ticket-foot">
+            <div class="rate">₹{{ p.rate }}<span> /hr</span></div>
+            <a class="btn btn-outline btn-small" href="{% url 'marketplace:provider_detail' p.id %}">View &amp; Book</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-state" style="grid-column:1/-1;">
+          <h3>No matches on the board</h3>
+          <p>Try a different keyword or clear the category filter.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Process</div>
+        <h2>How LocalPro works</h2>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01 / SEARCH</div>
+        <h4>Find the right pro</h4>
+        <p>Filter by trade, area, price or rating until the shortlist fits the job.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02 / BOOK</div>
+        <h4>Pick a slot, confirm the ticket</h4>
+        <p>Choose an open slot, add a note about the job, and get an instant confirmation.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03 / RATE</div>
+        <h4>Leave a review</h4>
+        <p>After the job's done, rate the pro so the next customer books with confidence.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

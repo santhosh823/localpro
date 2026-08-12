@@ -1,0 +1,98 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}Worker sign up — LocalPro{% endblock %}
+
+{% block content %}
+<div class="section" style="padding-bottom:0;">
+  <div class="wrap auth-wrap">
+    <div class="auth-card">
+      <div class="auth-head">
+        <h1>Create a worker account</h1>
+        <p>Add your work details so customers can find and book you.</p>
+      </div>
+      <div class="auth-tabs">
+        <a class="auth-tab" href="{% url 'marketplace:register_customer' %}">I'm a customer instead</a>
+        <span class="auth-tab active">Worker details</span>
+      </div>
+      <div class="auth-body">
+        <form method="post">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="form-errors" style="margin-bottom:12px;">{{ form.non_field_errors|striptags }}</div>{% endif %}
+
+          <div class="form-field">
+            <label for="{{ form.full_name.id_for_label }}">Full name</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}<div class="form-errors">{{ form.full_name.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="{{ form.username.id_for_label }}">Username</label>
+              {{ form.username }}
+              {% if form.username.errors %}<div class="form-errors">{{ form.username.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.phone.id_for_label }}">Phone number</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}<div class="form-errors">{{ form.phone.errors|striptags }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">Email address</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="form-errors">{{ form.email.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.location.id_for_label }}">Service area / location</label>
+            {{ form.location }}
+            {% if form.location.errors %}<div class="form-errors">{{ form.location.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="{{ form.category.id_for_label }}">Trade / category</label>
+              {{ form.category }}
+              {% if form.category.errors %}<div class="form-errors">{{ form.category.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.experience_years.id_for_label }}">Years of experience</label>
+              {{ form.experience_years }}
+              {% if form.experience_years.errors %}<div class="form-errors">{{ form.experience_years.errors|striptags }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.rate.id_for_label }}">Hourly rate (₹)</label>
+            {{ form.rate }}
+            {% if form.rate.errors %}<div class="form-errors">{{ form.rate.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.bio.id_for_label }}">About your work</label>
+            {{ form.bio }}
+            {% if form.bio.errors %}<div class="form-errors">{{ form.bio.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="{{ form.password1.id_for_label }}">Password</label>
+              {{ form.password1 }}
+              {% if form.password1.errors %}<div class="form-errors">{{ form.password1.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="form-field">
+              <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}<div class="form-errors">{{ form.password2.errors|striptags }}</div>{% endif %}
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-cyan btn-block">Create worker account →</button>
+        </form>
+        <div class="auth-switch">Already have an account? <a href="{% url 'marketplace:login' %}?role=worker">Log in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

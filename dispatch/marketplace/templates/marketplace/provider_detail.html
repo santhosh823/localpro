@@ -1,0 +1,146 @@
+{% extends "marketplace/base.html" %}
+{% load marketplace_extras %}
+
+{% block title %}{{ provider.name }} — LocalPro{% endblock %}
+
+{% block content %}
+<div class="section" style="padding-bottom:0;">
+  <div class="wrap" style="max-width:760px;">
+
+    <div class="detail-card">
+      <div class="detail-top">
+        <div style="display:flex; gap:14px; align-items:center;">
+          <div class="avatar">{{ provider.initials }}</div>
+          <div>
+            <div class="detail-provider-name">{{ provider.name }}</div>
+            <div class="detail-provider-cat">#{{ provider.ticket_code }} · {{ provider.category.name }}</div>
+          </div>
+        </div>
+        <a href="{% url 'marketplace:home' %}#browse" class="btn btn-outline btn-small">← Back to board</a>
+      </div>
+
+      <div class="detail-tabs">
+        <a class="detail-tab{% if tab == 'details' %} active{% endif %}" href="?tab=details">Details</a>
+        <a class="detail-tab{% if tab == 'reviews' %} active{% endif %}" href="?tab=reviews">Reviews ({{ reviews|length }})</a>
+        <a class="detail-tab{% if tab == 'book' %} active{% endif %}" href="?tab=book">Book</a>
+      </div>
+
+      <div class="detail-body">
+
+        {% if tab == 'details' %}
+          <div class="rating-summary">
+            <div class="rating-big">{{ provider.avg_rating|floatformat:1 }}</div>
+            <div>
+              <div class="stars">
+                {% for _ in provider.avg_rating|star_range %}★{% endfor %}{% for _ in provider.avg_rating|empty_star_range %}☆{% endfor %}
+              </div>
+              <small>{{ provider.review_count }} verified reviews</small>
+            </div>
+          </div>
+          <p class="bio-text">{{ provider.bio }}</p>
+          <div class="detail-row">
+            <div class="detail-chip">📍 <b>{{ provider.area }}</b></div>
+            <div class="detail-chip">🛠 <b>{{ provider.experience_years }} yrs</b> experience</div>
+            <div class="detail-chip">₹ <b>{{ provider.rate }}/hr</b> starting rate</div>
+          </div>
+
+        {% elif tab == 'reviews' %}
+          {% for r in reviews %}
+            <div class="review-item">
+              <div class="review-top">
+                <span class="review-name">{{ r.name }}</span>
+                <span class="review-date">{{ r.created_at|date:"d M Y" }}</span>
+              </div>
+              <div class="stars">{% for _ in r.stars_range %}★{% endfor %}{% for _ in r.empty_stars_range %}☆{% endfor %}</div>
+              <div class="review-text">{{ r.text }}</div>
+            </div>
+          {% empty %}
+            <p style="color:#8a8470; font-size:13.5px;">No reviews yet — be the first.</p>
+          {% endfor %}
+
+          <div class="review-form">
+            <h5>Leave a review</h5>
+            <form method="post">
+              {% csrf_token %}
+              <div class="star-picker">
+                {% for radio in review_form.rating %}
+                  <label>{{ radio.tag }} {{ radio.choice_label }}</label>
+                {% endfor %}
+              </div>
+              {% if review_form.rating.errors %}<div class="form-errors">{{ review_form.rating.errors|striptags }}</div>{% endif %}
+
+              <div class="form-field">
+                <label for="{{ review_form.name.id_for_label }}">Your name</label>
+                {{ review_form.name }}
+                {% if review_form.name.errors %}<div class="form-errors">{{ review_form.name.errors|striptags }}</div>{% endif %}
+              </div>
+              <div class="form-field">
+                <label for="{{ review_form.text.id_for_label }}">Your review</label>
+                {{ review_form.text }}
+                {% if review_form.text.errors %}<div class="form-errors">{{ review_form.text.errors|striptags }}</div>{% endif %}
+              </div>
+              <button type="submit" name="submit_review" value="1" class="btn btn-cyan btn-block">Post review</button>
+            </form>
+          </div>
+
+        {% elif tab == 'book' %}
+          {% if confirmed_booking %}
+            <div class="confirm-view">
+              <div class="stamp">CONFIRMED</div>
+              <p style="color:#5c5748; font-size:14px; margin-bottom:18px;">Your work order has been sent to {{ provider.name }}.</p>
+              <div class="confirm-ticket">
+                <div><span>Ticket ID</span><span>{{ confirmed_booking.ticket_id }}</span></div>
+                <div><span>Provider</span><span>{{ provider.name }} ({{ provider.category.name }})</span></div>
+                <div><span>Slot</span><span>{{ confirmed_booking.day }}, {{ confirmed_booking.time_slot }}</span></div>
+                <div><span>Customer</span><span>{{ confirmed_booking.customer_name }}</span></div>
+                <div><span>Phone</span><span>{{ confirmed_booking.phone }}</span></div>
+                {% if confirmed_booking.note %}<div><span>Note</span><span>{{ confirmed_booking.note }}</span></div>{% endif %}
+              </div>
+              <a href="{% url 'marketplace:my_bookings' %}" class="btn btn-outline btn-block">View my bookings</a>
+            </div>
+          {% else %}
+            <form method="post">
+              {% csrf_token %}
+              <div class="form-field">
+                <label for="{{ booking_form.customer_name.id_for_label }}">Your name</label>
+                {{ booking_form.customer_name }}
+                {% if booking_form.customer_name.errors %}<div class="form-errors">{{ booking_form.customer_name.errors|striptags }}</div>{% endif %}
+              </div>
+              <div class="form-field">
+                <label for="{{ booking_form.phone.id_for_label }}">Phone number</label>
+                {{ booking_form.phone }}
+                {% if booking_form.phone.errors %}<div class="form-errors">{{ booking_form.phone.errors|striptags }}</div>{% endif %}
+              </div>
+              <div class="form-field">
+                <label>Pick a day</label>
+                <div class="pill-group">
+                  {% for radio in booking_form.day %}
+                    {{ radio.tag }}<label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                  {% endfor %}
+                </div>
+                {% if booking_form.day.errors %}<div class="form-errors">{{ booking_form.day.errors|striptags }}</div>{% endif %}
+              </div>
+              <div class="form-field">
+                <label>Pick a time</label>
+                <div class="pill-group">
+                  {% for radio in booking_form.time_slot %}
+                    {{ radio.tag }}<label for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                  {% endfor %}
+                </div>
+                {% if booking_form.time_slot.errors %}<div class="form-errors">{{ booking_form.time_slot.errors|striptags }}</div>{% endif %}
+              </div>
+              <div class="form-field">
+                <label for="{{ booking_form.note.id_for_label }}">Job note (optional)</label>
+                {{ booking_form.note }}
+              </div>
+              <button type="submit" name="submit_booking" value="1" class="btn btn-cyan btn-block">Confirm booking →</button>
+            </form>
+          {% endif %}
+        {% endif %}
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
