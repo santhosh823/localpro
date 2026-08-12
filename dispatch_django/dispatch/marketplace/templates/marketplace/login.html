@@ -1,0 +1,61 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}Login — LocalPro{% endblock %}
+
+{% block content %}
+<div class="section" style="padding-bottom:0;">
+  <div class="wrap auth-wrap">
+    <div class="auth-card">
+      <div class="auth-head">
+        <h1>Welcome back</h1>
+        <p>Log in to LocalPro — pick the tab that matches your account.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <a class="auth-tab{% if active_tab == 'customer' %} active{% endif %}" href="?role=customer">Customer login</a>
+        <a class="auth-tab{% if active_tab == 'worker' %} active{% endif %}" href="?role=worker">Worker login</a>
+      </div>
+
+      <div class="auth-body">
+        {% if active_tab == 'customer' %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="role" value="customer">
+            {% if customer_form.non_field_errors %}<div class="form-errors" style="margin-bottom:12px;">{{ customer_form.non_field_errors|striptags }}</div>{% endif %}
+            <div class="form-field">
+              <label for="{{ customer_form.username.id_for_label }}">Username</label>
+              {{ customer_form.username }}
+              {% if customer_form.username.errors %}<div class="form-errors">{{ customer_form.username.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="form-field">
+              <label for="{{ customer_form.password.id_for_label }}">Password</label>
+              {{ customer_form.password }}
+              {% if customer_form.password.errors %}<div class="form-errors">{{ customer_form.password.errors|striptags }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-cyan btn-block">Log in as customer →</button>
+          </form>
+          <div class="auth-switch">New here? <a href="{% url 'marketplace:register_customer' %}">Create a customer account</a></div>
+        {% else %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="role" value="worker">
+            {% if worker_form.non_field_errors %}<div class="form-errors" style="margin-bottom:12px;">{{ worker_form.non_field_errors|striptags }}</div>{% endif %}
+            <div class="form-field">
+              <label for="{{ worker_form.username.id_for_label }}">Username</label>
+              {{ worker_form.username }}
+              {% if worker_form.username.errors %}<div class="form-errors">{{ worker_form.username.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="form-field">
+              <label for="{{ worker_form.password.id_for_label }}">Password</label>
+              {{ worker_form.password }}
+              {% if worker_form.password.errors %}<div class="form-errors">{{ worker_form.password.errors|striptags }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-cyan btn-block">Log in as worker →</button>
+          </form>
+          <div class="auth-switch">New pro? <a href="{% url 'marketplace:register_worker' %}">Create a worker account</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
